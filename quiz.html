@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeNest — Quiz Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#07090f;--bg2:#0e1117;--bg3:#141b26;--card:#111827;--card2:#1a2332;--card-border:rgba(255,255,255,.07);--text:#f0f4ff;--text2:#8b9ab8;--text3:#4a5568;--nav-bg:rgba(7,9,15,.9)}
+[data-theme="light"]{--bg:#f5f7ff;--bg2:#eef1f8;--bg3:#e4e9f5;--card:#ffffff;--card2:#f0f4ff;--card-border:rgba(0,0,0,.08);--text:#0f172a;--text2:#475569;--text3:#94a3b8;--nav-bg:rgba(245,247,255,.92)}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#4f7cff;--blue2:#7a9eff;--teal:#06d6a0;--teal2:#34ebb5;--amber:#ffb347;--amber2:#ffd07a;--rose:#ff6b9d;--purple:#9b72ff;--green:#22c55e;--green2:#4ade80;--red:#ef4444;--red2:#f87171}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;overflow-x:hidden;transition:background .4s,color .3s}
+button{font-family:'Bricolage Grotesque',sans-serif;cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+.bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+[data-theme="dark"] .bg-mesh{opacity:1}[data-theme="light"] .bg-mesh{opacity:.3}
+.mesh-orb{position:absolute;border-radius:50%;filter:blur(100px)}
+.mo1{width:500px;height:500px;background:radial-gradient(circle,rgba(79,124,255,.12),transparent);top:-100px;right:-50px;animation:mof 14s ease-in-out infinite}
+.mo2{width:400px;height:400px;background:radial-gradient(circle,rgba(6,214,160,.1),transparent);bottom:-50px;left:-50px;animation:mof 18s ease-in-out infinite reverse}
+@keyframes mof{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--card-border) 1px,transparent 1px),linear-gradient(90deg,var(--card-border) 1px,transparent 1px);background-size:55px 55px}
+[data-theme="dark"] .grid-bg{opacity:1}[data-theme="light"] .grid-bg{opacity:.4}
+/* NAV */
+nav{position:sticky;top:0;z-index:999;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);height:64px;display:flex;align-items:center;padding:0 28px;gap:16px;transition:background .4s}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer;margin-right:auto;font-family:'Clash Display',sans-serif;font-size:1.3rem;font-weight:700}
+.brand-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(79,124,255,.35)}
+.brand-sub{font-size:.6rem;color:var(--text3);font-family:'JetBrains Mono',monospace;display:block;letter-spacing:.06em}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:.85rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s}
+.nav-link:hover,.nav-link.active{color:var(--text);background:rgba(79,124,255,.1)}
+.nav-link.active{color:var(--blue2)}
+.theme-toggle{width:50px;height:27px;border-radius:20px;position:relative;cursor:pointer;background:linear-gradient(135deg,#1e293b,#334155);border:1px solid var(--card-border);transition:all .4s;flex-shrink:0}
+[data-theme="light"] .theme-toggle{background:linear-gradient(135deg,#bfdbfe,#93c5fd)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#fbbf24);transition:all .4s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;font-size:.65rem}
+[data-theme="dark"] .toggle-thumb{transform:translateX(23px);background:linear-gradient(135deg,#c7d2fe,#e0e7ff)}
+/* MAIN */
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:50px 24px 80px}
+/* PAGE SECTIONS */
+.quiz-section{display:none}
+.quiz-section.active{display:block}
+/* LOBBY */
+.lobby-header{text-align:center;margin-bottom:48px}
+.lobby-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);background:rgba(79,124,255,.1);border:1px solid rgba(79,124,255,.2);padding:5px 14px;border-radius:20px;margin-bottom:16px}
+.lobby-title{font-family:'Clash Display',sans-serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px}
+.lobby-desc{font-size:.95rem;color:var(--text2);max-width:480px;margin:0 auto;line-height:1.7}
+/* Category grid */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:32px}
+.cat-card{background:var(--card);border:2px solid var(--card-border);border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.cat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cat-color,var(--blue)),transparent);opacity:0;transition:opacity .3s}
+.cat-card:hover{transform:translateY(-4px);border-color:var(--cat-color,var(--blue))}
+.cat-card:hover::before{opacity:.06}
+.cat-card.selected{border-color:var(--cat-color,var(--blue));background:rgba(79,124,255,.06)}
+.cat-card.selected::before{opacity:.08}
+.cat-icon{font-size:2.2rem;display:block;margin-bottom:10px}
+.cat-name{font-family:'Clash Display',sans-serif;font-size:.88rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.cat-count{font-size:.68rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.cat-sel-mark{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--cat-color,var(--blue));display:none;align-items:center;justify-content:center;font-size:.65rem;color:#fff}
+.cat-card.selected .cat-sel-mark{display:flex}
+/* Settings */
+.settings-box{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:24px;margin-bottom:24px}
+.sb-title{font-family:'Clash Display',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.settings-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.sg label{font-size:.76rem;font-weight:600;color:var(--text2);display:block;margin-bottom:7px;letter-spacing:.03em}
+.sg select{width:100%;background:var(--bg2);border:1px solid var(--card-border);border-radius:9px;padding:10px 13px;color:var(--text);font-size:.84rem;font-family:'Bricolage Grotesque',sans-serif;cursor:pointer;transition:border-color .2s}
+.sg select:focus{outline:none;border-color:var(--blue)}
+.start-btn{width:100%;padding:16px;border-radius:13px;font-family:'Clash Display',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.04em;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;transition:all .3s;box-shadow:0 8px 28px rgba(79,124,255,.3);position:relative;overflow:hidden}
+.start-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--teal),var(--blue));opacity:0;transition:opacity .3s}
+.start-btn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 14px 36px rgba(79,124,255,.42)}
+.start-btn:hover:not(:disabled)::before{opacity:1}
+.start-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.start-btn span{position:relative;z-index:1}
+/* QUIZ ACTIVE */
+.quiz-hdr{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px 20px;margin-bottom:24px;gap:16px}
+.qh-left{display:flex;flex-direction:column;gap:4px}
+.qh-label{font-size:.68rem;font-family:'JetBrains Mono',monospace;color:var(--text3);letter-spacing:.1em}
+.streak-disp{font-size:.85rem;font-weight:700;color:var(--amber2);display:flex;align-items:center;gap:5px}
+.qh-mid{flex:1}
+.q-num{font-size:.78rem;color:var(--text2);margin-bottom:6px;text-align:center;font-family:'JetBrains Mono',monospace}
+.q-prog-bar{height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
+[data-theme="light"] .q-prog-bar{background:rgba(0,0,0,.07)}
+.q-prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .5s ease}
+.qh-right{display:flex;align-items:center;gap:14px}
+.score-disp{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:700;color:var(--amber2)}
+/* Timer */
+.timer-wrap{text-align:center}
+.timer-svg{width:54px;height:54px;transform:rotate(-90deg)}
+.timer-track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:3}
+[data-theme="light"] .timer-track{stroke:rgba(0,0,0,.08)}
+.timer-fill{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;stroke-dasharray:150.8;transition:stroke-dashoffset .9s linear,stroke .3s}
+.timer-num{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;line-height:1}
+/* Question card */
+.q-card{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:32px;margin-bottom:20px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--purple))}
+.q-tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal2);background:rgba(6,214,160,.08);border:1px solid rgba(6,214,160,.2);padding:3px 10px;border-radius:6px;margin-bottom:14px}
+.q-text{font-family:'Clash Display',sans-serif;font-size:1.15rem;font-weight:600;line-height:1.5;margin-bottom:20px;color:var(--text)}
+.q-code{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:var(--bg);border:1px solid var(--card-border);border-radius:10px;padding:14px;margin-bottom:18px;line-height:1.8;overflow-x:auto;display:none}
+.ck{color:#c792ea}.cf{color:#82aaff}.cs{color:#c3e88d}.cn{color:#f78c6c}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:13px;padding:14px 18px;border-radius:12px;background:var(--bg2);border:1.5px solid var(--card-border);color:var(--text);font-size:.9rem;cursor:pointer;transition:all .25s;text-align:left;width:100%;position:relative;overflow:hidden}
+[data-theme="light"] .opt{background:var(--bg3)}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);opacity:0;transition:opacity .2s}
+.opt:hover:not(:disabled){border-color:rgba(79,124,255,.4);background:rgba(79,124,255,.06)}
+.opt:hover:not(:disabled)::before{opacity:1}
+.opt-letter{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;transition:all .25s}
+.opt:hover:not(:disabled) .opt-letter{border-color:var(--blue);color:var(--blue)}
+.opt.correct{background:rgba(34,197,94,.08)!important;border-color:rgba(34,197,94,.4)!important}
+.opt.correct .opt-letter{background:var(--green);border-color:var(--green);color:#fff!important}
+.opt.wrong{background:rgba(239,68,68,.08)!important;border-color:rgba(239,68,68,.4)!important}
+.opt.wrong .opt-letter{background:var(--red);border-color:var(--red);color:#fff!important}
+.opt:disabled{cursor:default}
+.hint-box{margin-top:12px;padding:12px 16px;background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.22);border-radius:10px;font-size:.83rem;color:var(--amber2);display:none;line-height:1.6}
+.explain-box{margin-top:10px;padding:12px 16px;background:rgba(6,214,160,.06);border:1px solid rgba(6,214,160,.2);border-radius:10px;font-size:.82rem;color:var(--teal2);display:none;line-height:1.6}
+.q-actions{display:flex;justify-content:space-between;align-items:center}
+.hint-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;font-size:.82rem;font-weight:600;background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.25);color:var(--amber2);transition:all .2s}
+.hint-btn:hover{background:rgba(255,179,71,.18)}
+.hint-btn:disabled{opacity:.4;cursor:not-allowed}
+.quit-btn{padding:9px 16px;border-radius:9px;font-size:.82rem;font-weight:500;background:transparent;border:1px solid var(--card-border);color:var(--text2);transition:all .2s}
+.quit-btn:hover{border-color:var(--red2);color:var(--red2)}
+.next-btn{padding:11px 28px;border-radius:10px;font-size:.9rem;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;transition:all .25s;box-shadow:0 4px 16px rgba(79,124,255,.25)}
+.next-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(79,124,255,.35)}
+.next-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+/* RESULTS */
+.results-card{background:var(--card);border:1px solid var(--card-border);border-radius:22px;padding:40px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+.results-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--purple),var(--rose))}
+.result-ring-wrap{position:relative;width:160px;height:160px;margin:0 auto 24px}
+.result-ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.result-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:10}
+[data-theme="light"] .result-track{stroke:rgba(0,0,0,.07)}
+.result-fill{fill:none;stroke-width:10;stroke-linecap:round;stroke-dasharray:408.4;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+.result-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.r-pct{font-family:'Clash Display',sans-serif;font-size:2.5rem;font-weight:700;line-height:1}
+.r-lbl{font-size:.72rem;color:var(--text3);margin-top:2px}
+.result-title{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:6px}
+.result-sub{color:var(--text2);font-size:.9rem;margin-bottom:28px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.stat-box{background:var(--bg2);border:1px solid var(--card-border);border-radius:12px;padding:16px;text-align:center}
+[data-theme="light"] .stat-box{background:var(--bg3)}
+.stat-num{font-family:'Clash Display',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.stat-lbl{font-size:.7rem;color:var(--text3);letter-spacing:.04em}
+.r-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.r-btn{padding:12px 28px;border-radius:11px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .25s}
+.r-btn.primary{background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;box-shadow:0 6px 20px rgba(79,124,255,.3);border:none}
+.r-btn.primary:hover{transform:translateY(-2px)}
+.r-btn.secondary{background:var(--card2);border:1px solid var(--card-border);color:var(--text)}
+.r-btn.secondary:hover{border-color:var(--blue);color:var(--blue2)}
+/* Leaderboard */
+.lb-section{margin-top:24px;text-align:left}
+.lb-title{font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:11px;margin-bottom:8px;transition:border-color .2s}
+.lb-row:hover{border-color:rgba(79,124,255,.2)}
+.lb-row.me{border-color:rgba(79,124,255,.35);background:rgba(79,124,255,.05)}
+.lb-rank{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+.r1{background:rgba(255,179,71,.15);color:var(--amber2)}
+.r2{background:rgba(148,163,184,.1);color:#94a3b8}
+.r3{background:rgba(205,133,63,.15);color:#cd853f}
+.rn{background:rgba(255,255,255,.05);color:var(--text3)}
+.lb-av{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;font-family:'Clash Display',sans-serif;flex-shrink:0}
+.lb-info{flex:1}
+.lb-name{font-size:.85rem;font-weight:600;color:var(--text)}
+.lb-cat{font-size:.7rem;color:var(--text3)}
+.lb-score{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--blue2);font-weight:600}
+.lb-badge{font-size:.9rem}
+/* Certificate prompt */
+.cert-prompt{background:linear-gradient(135deg,rgba(79,124,255,.08),rgba(6,214,160,.06));border:1px solid rgba(79,124,255,.2);border-radius:16px;padding:24px;text-align:center;margin-top:20px}
+.cp-icon{font-size:2.4rem;margin-bottom:10px}
+.cp-title{font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.cp-desc{font-size:.83rem;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.cp-btn{padding:11px 28px;border-radius:10px;font-size:.88rem;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;transition:all .25s;box-shadow:0 4px 16px rgba(79,124,255,.25)}
+.cp-btn:hover{transform:translateY(-2px)}
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card2);border:1px solid var(--card-border);border-radius:12px;padding:13px 18px;min-width:260px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;animation:tIn .3s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes tIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.ti{font-size:1.2rem}.tm{font-size:.82rem;font-weight:600}
+/* Confetti */
+.conf{position:fixed;width:8px;height:8px;z-index:9998;pointer-events:none;border-radius:2px;animation:cfall var(--cd) ease-in forwards}
+@keyframes cfall{0%{opacity:1;transform:translate(var(--cx),var(--cy)) rotate(0deg)}100%{opacity:0;transform:translate(calc(var(--cx) + var(--cdx)),calc(var(--cy) + 100vh)) rotate(540deg)}}
+@media(max-width:768px){nav{padding:0 16px}.settings-row{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.cat-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="mesh-orb mo1"></div><div class="mesh-orb mo2"></div></div>
+<div class="grid-bg"></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<nav>
+  <div class="nav-brand" onclick="window.open('index.html','_self')">
+    <div class="brand-logo">CN</div>
+    <div><span style="font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text)">CodeNest</span><span class="brand-sub">LEARN · BUILD · GROW</span></div>
+  </div>
+  <div class="nav-link" onclick="window.open('index.html','_self')">Home</div>
+  <div class="nav-link" onclick="window.open('index.html','_self')">Courses</div>
+  <div class="nav-link active">Quiz Arena</div>
+  <div class="nav-link" onclick="window.open('certificate.html','_self')">Certificate</div>
+  <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Day/Night" style="margin-left:auto">
+    <div class="toggle-thumb"></div>
+  </div>
+</nav>
+
+<main>
+  <!-- LOBBY -->
+  <div class="quiz-section active" id="sec-lobby">
+    <div class="lobby-header">
+      <div class="lobby-tag">⚡ Quiz Arena</div>
+      <h1 class="lobby-title">Test Your <span style="background:linear-gradient(135deg,#7a9eff,#34ebb5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Knowledge</span></h1>
+      <p class="lobby-desc">Pick a topic, set your difficulty, and compete for the top of the CodeNest leaderboard!</p>
+    </div>
+    <div class="cat-grid" id="cat-grid"></div>
+    <div class="settings-box">
+      <div class="sb-title">⚙️ Quiz Settings</div>
+      <div class="settings-row">
+        <div class="sg"><label>Questions</label>
+          <select id="q-count"><option value="5">5 Questions</option><option value="10" selected>10 Questions</option><option value="15">15 Questions</option></select></div>
+        <div class="sg"><label>Difficulty</label>
+          <select id="q-diff"><option value="easy">Easy 🟢</option><option value="mixed" selected>Mixed 🟡</option><option value="hard">Hard 🔴</option></select></div>
+        <div class="sg"><label>Timer</label>
+          <select id="q-time"><option value="15">15 sec (Fast)</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec (Relaxed)</option></select></div>
+      </div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startQuiz()" disabled><span>🔒 Select a Category to Begin</span></button>
+  </div>
+
+  <!-- ACTIVE -->
+  <div class="quiz-section" id="sec-active">
+    <div class="quiz-hdr">
+      <div class="qh-left">
+        <div class="qh-label">CODENEST QUIZ</div>
+        <div class="streak-disp" id="streak-disp">🔥 Streak: 0</div>
+      </div>
+      <div class="qh-mid">
+        <div class="q-num" id="q-num">Q 1 / 10</div>
+        <div class="q-prog-bar"><div class="q-prog-fill" id="q-prog-fill" style="width:10%"></div></div>
+      </div>
+      <div class="qh-right">
+        <div class="score-disp" id="score-disp">⭐ 0</div>
+        <div class="timer-wrap">
+          <svg class="timer-svg" viewBox="0 0 54 54">
+            <circle class="timer-track" cx="27" cy="27" r="24"/>
+            <circle class="timer-fill" id="timer-fill" cx="27" cy="27" r="24" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-num" id="timer-num" style="margin-top:-40px;position:relative;z-index:1">30</div>
+        </div>
+      </div>
+    </div>
+    <div class="q-card">
+      <div class="q-tag" id="q-tag">JavaScript</div>
+      <div class="q-text" id="q-text">Question loads here...</div>
+      <pre class="q-code" id="q-code"></pre>
+      <div class="options" id="options"></div>
+      <div class="hint-box" id="hint-box"></div>
+      <div class="explain-box" id="explain-box"></div>
+    </div>
+    <div class="q-actions">
+      <button class="hint-btn" id="hint-btn" onclick="useHint()">💡 Hint (−5 pts)</button>
+      <div style="display:flex;gap:10px">
+        <button class="quit-btn" onclick="quitQuiz()">Quit</button>
+        <button class="next-btn" id="next-btn" onclick="nextQ()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="quiz-section" id="sec-results">
+    <div class="results-card">
+      <div class="result-ring-wrap">
+        <svg viewBox="0 0 160 160"><circle class="result-track" cx="80" cy="80" r="65"/><circle class="result-fill" id="result-fill" cx="80" cy="80" r="65" stroke-dashoffset="408.4"/></svg>
+        <div class="result-center"><div class="r-pct" id="r-pct">0%</div><div class="r-lbl">Score</div></div>
+      </div>
+      <div class="result-title" id="r-title">Well done!</div>
+      <div class="result-sub" id="r-sub">You completed the quiz</div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" style="color:var(--green2)" id="r-correct">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--red2)" id="r-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--blue2)" id="r-pts">0</div><div class="stat-lbl">Points</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--amber2)" id="r-streak">0</div><div class="stat-lbl">Best Streak</div></div>
+      </div>
+      <div class="r-actions">
+        <button class="r-btn secondary" onclick="retryQuiz()">🔄 Try Again</button>
+        <button class="r-btn primary" onclick="goLobby()">🏠 New Quiz</button>
+        <button class="r-btn secondary" onclick="window.open('certificate.html','_self')">🏆 Get Certificate</button>
+      </div>
+    </div>
+    <div class="lb-section">
+      <div class="lb-title">🏆 Today's Top Players</div>
+      <div id="lb-list"></div>
+    </div>
+    <div class="cert-prompt" id="cert-prompt" style="display:none">
+      <div class="cp-icon">🎓</div>
+      <div class="cp-title">You Qualify for a Certificate!</div>
+      <div class="cp-desc">You scored 80%+ — Claim your official CodeNest certificate and share it with employers!</div>
+      <button class="cp-btn" onclick="window.open('certificate.html','_self')">🎓 Claim Certificate →</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const CATS = [
+  {id:"html",name:"HTML & CSS",icon:"🌐",count:20,color:"#f59e0b"},
+  {id:"js",name:"JavaScript",icon:"💛",count:25,color:"#eab308"},
+  {id:"python",name:"Python",icon:"🐍",count:22,color:"#22c55e"},
+  {id:"algo",name:"Algorithms",icon:"🧮",count:18,color:"#3b82f6"},
+  {id:"db",name:"Databases",icon:"🗄️",count:16,color:"#06b6d4"},
+  {id:"network",name:"Networking",icon:"🔗",count:14,color:"#8b5cf6"},
+  {id:"os",name:"OS Concepts",icon:"💻",count:12,color:"#ec4899"},
+  {id:"cyber",name:"Cybersecurity",icon:"🛡️",count:18,color:"#ef4444"},
+];
+const QUESTIONS = {
+  html:[
+    {q:"What does HTML stand for?",opts:["High Transfer Markup Language","HyperText Markup Language","HyperText Making Links","HyperText Marking Language"],ans:1,hint:"Think: 'Hyper' + 'Text' + 'Markup'.",explain:"HTML = HyperText Markup Language — the standard for building web pages.",diff:"easy"},
+    {q:"Which CSS property makes text bold?",opts:["font-style","text-weight","font-weight","bold-text"],ans:2,hint:"It's 'font-' something.",explain:"font-weight:bold; or font-weight:700; makes text bold in CSS.",diff:"easy"},
+    {q:"What is the correct HTML tag for the largest heading?",opts:["<h6>","<heading>","<head>","<h1>"],ans:3,hint:"Largest heading = smallest number.",explain:"<h1> is the largest heading. Headings go from <h1> (largest) to <h6> (smallest).",diff:"easy"},
+    {q:"In CSS Flexbox, what does 'justify-content: center' do?",opts:["Centers items vertically","Centers items on the cross axis","Centers items on the main axis","Makes items stretch"],ans:2,hint:"justify-content controls the main axis (horizontal by default).",explain:"justify-content:center aligns flex children to the center of the main axis.",diff:"intermediate"},
+    {q:"Which HTML attribute specifies an alternate text for an image?",opts:["title","src","href","alt"],ans:3,hint:"It's a 3-letter abbreviation for 'alternative'.",explain:"The alt attribute provides alternative text for images — important for accessibility and SEO.",diff:"easy"},
+    {q:"What does the CSS 'position: absolute' property do?",opts:["Keeps element in normal flow","Positions relative to viewport","Removes from flow, positions relative to nearest positioned ancestor","Fixes element to screen"],ans:2,hint:"It's removed from normal document flow.",explain:"position:absolute removes the element from the document flow and positions it relative to its nearest positioned ancestor.",diff:"intermediate"},
+    {q:"Which CSS selector selects all <p> elements inside a <div>?",opts:["div + p","div > p","div p","div.p"],ans:2,hint:"A space between selectors means 'descendant' — any level deep.",explain:"'div p' (descendant selector) selects all <p> elements nested anywhere inside a <div>.",diff:"intermediate"},
+  ],
+  js:[
+    {q:"What is the output of: typeof null?",opts:["'null'","'undefined'","'object'","'boolean'"],ans:2,code:"console.log(typeof null);",hint:"This is a famous JavaScript bug from 1995.",explain:"typeof null returns 'object' — a well-known JavaScript quirk kept for backward compatibility.",diff:"intermediate"},
+    {q:"Which method removes the LAST element from an array?",opts:["shift()","unshift()","slice()","pop()"],ans:3,hint:"Think of 'popping' something off a stack.",explain:"Array.pop() removes and returns the last element. shift() removes the first.",diff:"easy"},
+    {q:"What does '===' (triple equals) check?",opts:["Only value","Only type","Both value AND type","Neither value nor type"],ans:2,hint:"It's called 'strict equality'.",explain:"=== checks both value AND type. 5 == '5' is true, but 5 === '5' is false.",diff:"easy"},
+    {q:"What is a closure in JavaScript?",opts:["A way to close browser windows","A function retaining access to its outer scope","A method to end loops","A type of error"],ans:1,code:"function outer() {\n  let count = 0;\n  return function inner() {\n    count++;\n    return count;\n  };\n}",hint:"Inner functions can access outer function's variables even after the outer function returns.",explain:"A closure is a function that 'closes over' variables from its outer scope, retaining access even after the outer function has finished.",diff:"hard"},
+    {q:"What does Array.map() return?",opts:["The original array modified","A new array with transformed elements","Nothing (undefined)","A Boolean"],ans:1,hint:"map always returns a NEW array.",explain:"Array.map() creates a new array with the results of calling a function on each element. It never mutates the original.",diff:"easy"},
+    {q:"Which keyword creates a block-scoped variable?",opts:["var","function","let","global"],ans:2,hint:"Introduced in ES6 — 3 letters.",explain:"'let' creates block-scoped variables. Unlike 'var', it's constrained to the {} block it was declared in.",diff:"easy"},
+    {q:"What is the purpose of async/await?",opts:["Runs code in parallel threads","Makes synchronous code faster","Simplifies working with Promises","Prevents all errors"],ans:2,hint:"It's 'syntactic sugar' over something you already know.",explain:"async/await is syntactic sugar over Promises, making async code look and read like synchronous code.",diff:"intermediate"},
+  ],
+  python:[
+    {q:"What does 'print(type([]))' output?",opts:["<class 'array'>","<class 'list'>","<class 'tuple'>","<class 'set'>"],ans:1,code:"print(type([]))",hint:"[] creates a list in Python.",explain:"[] is a list literal. type([]) returns <class 'list'>.",diff:"easy"},
+    {q:"Which keyword defines a function in Python?",opts:["function","fn","define","def"],ans:3,hint:"Only 3 letters long.",explain:"'def' defines a function: def my_function(): ...",diff:"easy"},
+    {q:"What is a Python list comprehension?",opts:["A way to compress files","A concise syntax to build lists","A comment style","A sorting method"],ans:1,code:"squares = [x**2 for x in range(5)]",hint:"It's a one-liner that creates a list.",explain:"List comprehensions provide concise syntax: [expression for item in iterable if condition]. They're faster than for loops.",diff:"intermediate"},
+    {q:"What does 'self' represent in Python class methods?",opts:["A global variable","The class itself","The current object instance","A parent class"],ans:2,hint:"Similar to 'this' in JavaScript.",explain:"'self' refers to the current instance. It lets methods access instance attributes and other methods.",diff:"intermediate"},
+    {q:"What does range(5) produce?",opts:["[1,2,3,4,5]","[0,1,2,3,4,5]","[0,1,2,3,4]","(0,1,2,3,4)"],ans:2,hint:"range starts at 0 by default and excludes the end.",explain:"range(5) generates: 0, 1, 2, 3, 4. It starts at 0 and goes up to (but not including) 5.",diff:"easy"},
+  ],
+  algo:[
+    {q:"What is the time complexity of Binary Search?",opts:["O(n)","O(n²)","O(log n)","O(1)"],ans:2,hint:"It halves the search space each time.",explain:"Binary Search is O(log n) — it divides the problem in half with each comparison.",diff:"intermediate"},
+    {q:"Which data structure uses LIFO (Last In, First Out)?",opts:["Queue","Stack","Heap","Linked List"],ans:1,hint:"Think of a stack of plates.",explain:"A Stack uses LIFO — last element added is first to be removed. Operations: push & pop.",diff:"easy"},
+    {q:"What is the worst-case for QuickSort?",opts:["O(n log n)","O(n)","O(n²)","O(log n)"],ans:2,hint:"Happens when pivot is always min or max.",explain:"QuickSort worst case is O(n²) when the pivot is always the smallest or largest element.",diff:"hard"},
+    {q:"BFS finds the shortest path in what type of graph?",opts:["Weighted directed","Unweighted","Negative-weight","Cyclic only"],ans:1,hint:"BFS explores level by level.",explain:"BFS (Breadth-First Search) finds shortest paths in unweighted graphs by exploring all neighbors at the current depth first.",diff:"intermediate"},
+    {q:"What does a Hash Table offer for lookup?",opts:["O(n)","O(log n)","O(n²)","O(1) average"],ans:3,hint:"Hash tables are known for very fast average lookups.",explain:"Hash Tables offer O(1) average-case lookup — this is why they're used for databases, caches, and dictionaries.",diff:"easy"},
+  ],
+  db:[
+    {q:"What does SQL stand for?",opts:["Structured Query Language","Simple Query Language","Structured Question Logic","Sequential Query Language"],ans:0,hint:"Think: structured + querying data.",explain:"SQL = Structured Query Language — the standard language for relational databases.",diff:"easy"},
+    {q:"Which clause filters rows in SQL?",opts:["ORDER BY","GROUP BY","WHERE","HAVING"],ans:2,hint:"It asks 'which rows?'",explain:"WHERE filters rows BEFORE grouping. HAVING filters AFTER GROUP BY. ORDER BY just sorts.",diff:"easy"},
+    {q:"What does FULL OUTER JOIN return?",opts:["Only matching rows","All rows from left table","All rows from right table","All rows from both tables"],ans:3,hint:"FULL = everything from both sides.",explain:"FULL OUTER JOIN returns ALL rows from both tables. Non-matching rows get NULL for the missing side.",diff:"intermediate"},
+    {q:"What is a PRIMARY KEY?",opts:["First column only","Unique identifier for each row","Encrypted key","Fastest index"],ans:1,hint:"It uniquely identifies every record.",explain:"A PRIMARY KEY uniquely identifies each row. It cannot be NULL or duplicated.",diff:"easy"},
+  ],
+  network:[
+    {q:"What does HTTP stand for?",opts:["HyperText Transfer Protocol","High Transfer Text Protocol","HyperText Transport Program","HyperText Transmission Path"],ans:0,hint:"The foundation of web communication.",explain:"HTTP = HyperText Transfer Protocol. It's how data is exchanged on the web.",diff:"easy"},
+    {q:"Which port does HTTPS use by default?",opts:["80","8080","443","22"],ans:2,hint:"Memorize this: HTTP=80, HTTPS=443, SSH=22.",explain:"HTTPS uses port 443. HTTP uses 80. SSH uses 22.",diff:"intermediate"},
+    {q:"What is DNS?",opts:["A firewall system","Translates domain names to IPs","Encrypts traffic","Manages bandwidth"],ans:1,hint:"It's the internet's phone book.",explain:"DNS (Domain Name System) maps human-readable domain names like google.com to IP addresses computers can use.",diff:"easy"},
+  ],
+  os:[
+    {q:"What does CPU stand for?",opts:["Core Processing Unit","Central Processing Unit","Computer Power Unit","Central Program Utility"],ans:1,hint:"The brain of the computer.",explain:"CPU = Central Processing Unit. It executes instructions and performs calculations.",diff:"easy"},
+    {q:"What is virtual memory?",opts:["Memory on a VM","Using disk space as extra RAM","Cloud storage","Compressed RAM"],ans:1,hint:"When RAM is full, the OS uses the hard drive.",explain:"Virtual memory extends RAM by using disk space (page file). Slower than RAM but allows larger programs to run.",diff:"intermediate"},
+    {q:"Which scheduling gives each process equal time?",opts:["FCFS","Priority Scheduling","Round Robin","Shortest Job First"],ans:2,hint:"Think 'everyone gets a turn'.",explain:"Round Robin gives each process a fixed time quantum in rotation — fair and simple.",diff:"intermediate"},
+  ],
+  cyber:[
+    {q:"What is SQL injection?",opts:["Crashing a database","Injecting malicious SQL through user input","Stealing passwords with brute force","Encrypting database files"],ans:1,hint:"Attackers 'inject' SQL code via forms.",explain:"SQL injection exploits unsanitized input to run malicious SQL queries against a database.",diff:"intermediate"},
+    {q:"What is a DDoS attack?",opts:["Deleting data over systems","Distributed Denial of Service","Direct Domain on Servers","Data Disruption of Services"],ans:1,hint:"Many computers overwhelming one server.",explain:"DDoS = Distributed Denial of Service — floods a server with traffic from many sources to take it down.",diff:"easy"},
+    {q:"What does HTTPS provide over HTTP?",opts:["Faster loading","Compressed data","Encrypted communication","Better caching"],ans:2,hint:"The 'S' = Secure.",explain:"HTTPS uses TLS/SSL to encrypt data between browser and server, protecting against interception.",diff:"easy"},
+    {q:"What is phishing?",opts:["Port scanning technique","Social engineering to steal info","A type of malware","Brute forcing passwords"],ans:1,hint:"It 'fishes' for your personal data.",explain:"Phishing uses deception (fake emails, sites) to trick users into revealing passwords or personal info.",diff:"easy"},
+  ]
+};
+
+const LEADERBOARD = [
+  {name:"Aisha Khan",av:"AK",score:9850,cat:"JavaScript",acc:94,badge:"🥇",col:"#f59e0b"},
+  {name:"Marcus Chen",av:"MC",score:9420,cat:"Algorithms",acc:91,badge:"🥈",col:"#4f7cff"},
+  {name:"Sofia R.",av:"SR",score:9100,cat:"Python",acc:89,badge:"🥉",col:"#9b72ff"},
+  {name:"Dev Patel",av:"DP",score:8750,cat:"Cybersecurity",acc:87,badge:"🔥",col:"#06d6a0"},
+  {name:"You",av:"ME",score:0,cat:"–",acc:0,badge:"⭐",col:"#ff6b9d",isMe:true},
+];
+
+let selCat = null;
+let qs = {qs:[],cur:0,score:0,correct:0,wrong:0,streak:0,best:0,answered:false,hintUsed:false,timerInterval:null,timeLimit:30};
+
+// INIT
+window.onload = () => {
+  document.getElementById('cat-grid').innerHTML = CATS.map(c => `
+    <div class="cat-card" id="cat-${c.id}" onclick="selectCat('${c.id}')" style="--cat-color:${c.color}">
+      <div class="cat-sel-mark">✓</div>
+      <span class="cat-icon">${c.icon}</span>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${c.count} questions</div>
+    </div>`).join('');
+};
+
+function selectCat(id){
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('cat-'+id).classList.add('selected');
+  selCat = id;
+  const cat = CATS.find(c=>c.id===id);
+  const btn = document.getElementById('start-btn');
+  btn.disabled = false;
+  btn.querySelector('span').textContent = `⚡ Start ${cat.name} Quiz`;
+}
+
+function startQuiz(){
+  if(!selCat) return;
+  const pool = QUESTIONS[selCat] || [];
+  const count = Math.min(parseInt(document.getElementById('q-count').value), pool.length);
+  const diff = document.getElementById('q-diff').value;
+  const time = parseInt(document.getElementById('q-time').value);
+  let filtered = diff==='mixed' ? pool : pool.filter(q=>q.diff===diff||!q.diff);
+  if(!filtered.length) filtered=pool;
+  const shuffled = [...filtered].sort(()=>Math.random()-.5).slice(0,count);
+  qs = {qs:shuffled,cur:0,score:0,correct:0,wrong:0,streak:0,best:0,answered:false,hintUsed:false,timerInterval:null,timeLimit:time};
+  showSection('sec-active');
+  renderQ();
+}
+
+function renderQ(){
+  const q = qs.qs[qs.cur];
+  const total = qs.qs.length;
+  document.getElementById('q-num').textContent = `Q ${qs.cur+1} / ${total}`;
+  document.getElementById('q-prog-fill').style.width = `${((qs.cur+1)/total)*100}%`;
+  document.getElementById('score-disp').textContent = `⭐ ${qs.score}`;
+  document.getElementById('streak-disp').textContent = `🔥 Streak: ${qs.streak}`;
+  document.getElementById('q-tag').textContent = CATS.find(c=>c.id===selCat)?.name||selCat;
+  document.getElementById('q-text').textContent = q.q;
+  const codeEl = document.getElementById('q-code');
+  if(q.code){codeEl.style.display='block';codeEl.textContent=q.code;}else codeEl.style.display='none';
+  document.getElementById('hint-box').style.display='none';
+  document.getElementById('explain-box').style.display='none';
+  document.getElementById('hint-btn').disabled=false;
+  document.getElementById('next-btn').disabled=true;
+  qs.answered=false; qs.hintUsed=false;
+  const letters=['A','B','C','D'];
+  document.getElementById('options').innerHTML = q.opts.map((o,i)=>`
+    <button class="opt" onclick="answer(${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${o}</span>
+    </button>`).join('');
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(qs.timerInterval);
+  let t=qs.timeLimit;
+  const circ=150.8;
+  const fillEl=document.getElementById('timer-fill');
+  fillEl.style.stroke='var(--teal)';
+  function tick(){
+    document.getElementById('timer-num').textContent=t;
+    fillEl.style.strokeDashoffset=circ-(t/qs.timeLimit)*circ;
+    if(t<=5) fillEl.style.stroke='var(--red)';
+    else if(t<=10) fillEl.style.stroke='var(--amber)';
+    if(t<=0){clearInterval(qs.timerInterval);timeUp();return;}
+    t--;
+  }
+  tick();
+  qs.timerInterval=setInterval(tick,1000);
+}
+
+function timeUp(){
+  if(qs.answered) return;
+  qs.answered=true; qs.streak=0; qs.wrong++;
+  const q=qs.qs[qs.cur];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.ans].classList.add('correct');
+  document.getElementById('explain-box').style.display='block';
+  document.getElementById('explain-box').textContent='⏰ Time\'s up! '+q.explain;
+  document.getElementById('next-btn').disabled=false;
+  showToast('⏰','Time\'s up!','warning');
+}
+
+function answer(idx){
+  if(qs.answered) return;
+  clearInterval(qs.timerInterval);
+  qs.answered=true;
+  const q=qs.qs[qs.cur];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const tLeft=parseInt(document.getElementById('timer-num').textContent);
+  if(idx===q.ans){
+    btns[idx].classList.add('correct');
+    qs.streak++; qs.best=Math.max(qs.best,qs.streak); qs.correct++;
+    const pts=10+Math.round(tLeft*.5)+(qs.streak>2?qs.streak*2:0)-(qs.hintUsed?5:0);
+    qs.score+=Math.max(pts,2);
+    document.getElementById('score-disp').textContent=`⭐ ${qs.score}`;
+    document.getElementById('streak-disp').textContent=`🔥 Streak: ${qs.streak}`;
+    showToast('✅',qs.streak>=3?`🔥 ${qs.streak}x Streak! +${pts} pts`:`Correct! +${pts} pts`,'success');
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    qs.streak=0; qs.wrong++;
+    showToast('❌','Wrong! Check the explanation.','error');
+  }
+  document.getElementById('explain-box').style.display='block';
+  document.getElementById('explain-box').textContent='💡 '+q.explain;
+  document.getElementById('next-btn').disabled=false;
+}
+
+function useHint(){
+  if(qs.answered) return;
+  qs.hintUsed=true;
+  document.getElementById('hint-box').style.display='block';
+  document.getElementById('hint-box').textContent='💡 '+qs.qs[qs.cur].hint;
+  document.getElementById('hint-btn').disabled=true;
+  showToast('💡','Hint revealed! (−5 pts if correct)','info');
+}
+
+function nextQ(){
+  qs.cur++;
+  if(qs.cur>=qs.qs.length){showResults();return;}
+  renderQ();
+}
+
+function quitQuiz(){clearInterval(qs.timerInterval);showSection('sec-lobby');}
+function retryQuiz(){clearInterval(qs.timerInterval);startQuiz();}
+function goLobby(){clearInterval(qs.timerInterval);showSection('sec-lobby');selCat=null;document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('selected'));const btn=document.getElementById('start-btn');btn.disabled=true;btn.querySelector('span').textContent='🔒 Select a Category to Begin';}
+
+function showResults(){
+  showSection('sec-results');
+  const total=qs.qs.length;
+  const pct=Math.round((qs.correct/total)*100);
+  // Animate ring
+  setTimeout(()=>{
+    const offset=408.4-(pct/100)*408.4;
+    const rf=document.getElementById('result-fill');
+    rf.style.strokeDashoffset=offset;
+    rf.style.stroke=pct>=80?'var(--green)':pct>=60?'var(--amber)':'var(--red)';
+    const pctEl=document.getElementById('r-pct');
+    pctEl.textContent=pct+'%';
+    pctEl.style.color=pct>=80?'var(--green2)':pct>=60?'var(--amber2)':'var(--red2)';
+  },150);
+  const titles=[['😢 Keep Practicing','Keep going — every expert was once a beginner!'],['😊 Not Bad!','You\'re on the right track. Review and try again!'],['🎯 Good Job!','Solid performance! Keep building on this.'],['🔥 Excellent!','Outstanding! You really know your stuff.'],['🏆 Perfect!','Flawless! You\'re a CodeNest master!']];
+  const ti=pct===100?4:pct>=80?3:pct>=60?2:pct>=40?1:0;
+  document.getElementById('r-title').textContent=titles[ti][0];
+  document.getElementById('r-sub').textContent=`${titles[ti][1]} You scored ${qs.score} points.`;
+  document.getElementById('r-correct').textContent=qs.correct;
+  document.getElementById('r-wrong').textContent=qs.wrong;
+  document.getElementById('r-pts').textContent=qs.score;
+  document.getElementById('r-streak').textContent=qs.best;
+  // Update LB with user score
+  LEADERBOARD.find(p=>p.isMe).score=qs.score;
+  LEADERBOARD.find(p=>p.isMe).cat=CATS.find(c=>c.id===selCat)?.name||'';
+  LEADERBOARD.find(p=>p.isMe).acc=pct;
+  const sorted=[...LEADERBOARD].sort((a,b)=>b.score-a.score);
+  document.getElementById('lb-list').innerHTML=sorted.map((p,i)=>`
+    <div class="lb-row ${p.isMe?'me':''}">
+      <div class="lb-rank ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</div>
+      <div class="lb-av" style="background:${p.col}18;color:${p.col}">${p.av}</div>
+      <div class="lb-info"><div class="lb-name">${p.name}${p.isMe?' (You)':''}</div><div class="lb-cat">${p.cat} · ${p.acc}% acc</div></div>
+      <div class="lb-score">${p.score.toLocaleString()} pts</div>
+      <div class="lb-badge">${p.badge}</div>
+    </div>`).join('');
+  if(pct>=80){
+    document.getElementById('cert-prompt').style.display='block';
+    confetti();
+  } else document.getElementById('cert-prompt').style.display='none';
+}
+
+function showSection(id){
+  document.querySelectorAll('.quiz-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function toggleTheme(){
+  const h=document.documentElement;
+  h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');
+}
+
+function showToast(icon,msg,type){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast';
+  const cols={success:'var(--teal2)',error:'var(--red2)',warning:'var(--amber2)',info:'var(--blue2)'};
+  t.innerHTML=`<span class="ti">${icon}</span><span class="tm" style="color:${cols[type]||cols.info}">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3200);
+}
+
+function confetti(){
+  const colors=['#4f7cff','#06d6a0','#22c55e','#ffb347','#9b72ff','#ef4444','#ff6b9d'];
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='conf';
+      const x=Math.random()*100+'vw';
+      p.style.cssText=`left:${x};top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'3px'};--cx:${x};--cy:-10px;--cdx:${(Math.random()*80-40).toFixed(0)}px;--cd:${(Math.random()*2+2).toFixed(1)}s`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),3500);
+    },i*25);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeNest — Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"]{--bg:#07090f;--bg2:#0e1117;--bg3:#141b26;--card:#111827;--card2:#1a2332;--card-border:rgba(255,255,255,.07);--text:#f0f4ff;--text2:#8b9ab8;--text3:#4a5568;--nav-bg:rgba(7,9,15,.9);--cert-bg:#0a0e1a;--cert-border:#c9a84c}
+[data-theme="light"]{--bg:#f5f7ff;--bg2:#eef1f8;--bg3:#e4e9f5;--card:#ffffff;--card2:#f0f4ff;--card-border:rgba(0,0,0,.08);--text:#0f172a;--text2:#475569;--text3:#94a3b8;--nav-bg:rgba(245,247,255,.92);--cert-bg:#fffdf5;--cert-border:#b8860b}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#4f7cff;--blue2:#7a9eff;--teal:#06d6a0;--teal2:#34ebb5;--amber:#ffb347;--amber2:#ffd07a;--gold:#c9a84c;--gold2:#e8c97a;--gold3:#f5e4b0;--purple:#9b72ff;--green:#22c55e;--green2:#4ade80;--red:#ef4444;--red2:#f87171}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;overflow-x:hidden;transition:background .4s,color .3s;min-height:100vh}
+button{font-family:'Bricolage Grotesque',sans-serif;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:'Bricolage Grotesque',sans-serif;outline:none}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+
+/* BG DECO */
+.bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none}
+[data-theme="dark"] .bg-mesh{opacity:1}[data-theme="light"] .bg-mesh{opacity:.3}
+.mo{position:absolute;border-radius:50%;filter:blur(110px)}
+.mo1{width:550px;height:550px;background:radial-gradient(circle,rgba(201,168,76,.1),transparent);top:-150px;left:-80px;animation:mof 16s ease-in-out infinite}
+.mo2{width:450px;height:450px;background:radial-gradient(circle,rgba(79,124,255,.09),transparent);bottom:-80px;right:-80px;animation:mof 20s ease-in-out infinite reverse}
+.mo3{width:300px;height:300px;background:radial-gradient(circle,rgba(6,214,160,.07),transparent);top:50%;left:60%;animation:mof 12s ease-in-out infinite 3s}
+@keyframes mof{0%,100%{transform:translate(0,0)}50%{transform:translate(25px,-35px)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--card-border) 1px,transparent 1px),linear-gradient(90deg,var(--card-border) 1px,transparent 1px);background-size:55px 55px}
+[data-theme="dark"] .grid-bg{opacity:1}[data-theme="light"] .grid-bg{opacity:.4}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:999;background:var(--nav-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);height:64px;display:flex;align-items:center;padding:0 28px;gap:16px;transition:background .4s}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer;margin-right:auto;font-family:'Clash Display',sans-serif;font-size:1.3rem;font-weight:700}
+.brand-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(79,124,255,.35)}
+.brand-sub{font-size:.6rem;color:var(--text3);font-family:'JetBrains Mono',monospace;display:block;letter-spacing:.06em}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:.85rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s}
+.nav-link:hover{color:var(--text);background:rgba(79,124,255,.1)}
+.nav-link.active{color:var(--blue2);background:rgba(79,124,255,.08)}
+.theme-toggle{width:50px;height:27px;border-radius:20px;position:relative;cursor:pointer;background:linear-gradient(135deg,#1e293b,#334155);border:1px solid var(--card-border);transition:all .4s;flex-shrink:0;margin-left:auto}
+[data-theme="light"] .theme-toggle{background:linear-gradient(135deg,#bfdbfe,#93c5fd)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#fbbf24);transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+[data-theme="dark"] .toggle-thumb{transform:translateX(23px);background:linear-gradient(135deg,#c7d2fe,#e0e7ff)}
+
+/* MAIN LAYOUT */
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:50px 24px 80px}
+
+/* PAGE HEADER */
+.page-header{text-align:center;margin-bottom:52px}
+.page-tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.22);padding:5px 14px;border-radius:20px;margin-bottom:16px}
+.page-title{font-family:'Clash Display',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px}
+.page-desc{font-size:.95rem;color:var(--text2);max-width:500px;margin:0 auto;line-height:1.75}
+
+/* TWO-COL LAYOUT */
+.cert-layout{display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:start}
+
+/* FORM PANEL */
+.form-panel{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:28px;position:sticky;top:82px}
+.fp-title{font-family:'Clash Display',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:7px;letter-spacing:.03em}
+.form-input{width:100%;background:var(--bg2);border:1px solid var(--card-border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:.88rem;transition:border-color .25s}
+[data-theme="light"] .form-input{background:var(--bg3)}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{width:100%;background:var(--bg2);border:1px solid var(--card-border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:.88rem;cursor:pointer;transition:border-color .25s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b9ab8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+[data-theme="light"] .form-select{background-color:var(--bg3)}
+.form-select:focus{border-color:var(--gold)}
+.gen-btn{width:100%;padding:14px;border-radius:12px;font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--amber2));color:#1a1000;letter-spacing:.03em;transition:all .3s;box-shadow:0 6px 20px rgba(201,168,76,.3);position:relative;overflow:hidden;margin-top:6px}
+.gen-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--amber2),var(--gold));opacity:0;transition:opacity .3s}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(201,168,76,.4)}
+.gen-btn:hover::before{opacity:1}
+.gen-btn span{position:relative;z-index:1}
+/* Actions after generate */
+.cert-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.act-btn{width:100%;padding:11px 16px;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.act-dl{background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;border:none;box-shadow:0 4px 14px rgba(79,124,255,.25)}
+.act-dl:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,124,255,.35)}
+.act-share{background:var(--bg2);border:1px solid var(--card-border);color:var(--text2)}
+[data-theme="light"] .act-share{background:var(--bg3)}
+.act-share:hover{border-color:var(--blue);color:var(--blue2)}
+.act-print{background:var(--bg2);border:1px solid var(--card-border);color:var(--text2)}
+[data-theme="light"] .act-print{background:var(--bg3)}
+.act-print:hover{border-color:var(--gold);color:var(--gold2)}
+/* Info box */
+.info-box{background:rgba(79,124,255,.06);border:1px solid rgba(79,124,255,.18);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:.78rem;color:var(--text2);line-height:1.65}
+.info-box strong{color:var(--blue2)}
+/* Score input display */
+.score-indicator{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.score-bar-wrap{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;margin-right:10px}
+[data-theme="light"] .score-bar-wrap{background:rgba(0,0,0,.07)}
+.score-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .4s ease}
+.score-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--blue2);font-weight:600;min-width:30px;text-align:right}
+
+/* CERTIFICATE PREVIEW AREA */
+.cert-preview-area{display:flex;flex-direction:column;gap:20px}
+.preview-label{font-size:.78rem;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.preview-label::after{content:'';flex:1;height:1px;background:var(--card-border)}
+
+/* ═══════════════════════
+   THE CERTIFICATE
+═══════════════════════ */
+.cert-wrapper{width:100%;background:var(--cert-bg);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);position:relative;transition:background .4s}
+[data-theme="light"] .cert-wrapper{box-shadow:0 24px 60px rgba(0,0,0,.15)}
+#certificate{
+  width:100%;padding:0;position:relative;overflow:hidden;
+  aspect-ratio:1.41/1;display:flex;flex-direction:column}
+/* Gold border frame */
+.cert-frame{
+  position:absolute;inset:10px;
+  border:2px solid var(--gold);
+  border-radius:6px;pointer-events:none;z-index:2}
+.cert-frame-inner{
+  position:absolute;inset:15px;
+  border:1px solid rgba(201,168,76,.35);
+  border-radius:3px;pointer-events:none;z-index:2}
+/* Corner ornaments */
+.cert-corner{position:absolute;width:50px;height:50px;z-index:3}
+.cc-tl{top:8px;left:8px}
+.cc-tr{top:8px;right:8px;transform:scaleX(-1)}
+.cc-bl{bottom:8px;left:8px;transform:scaleY(-1)}
+.cc-br{bottom:8px;right:8px;transform:scale(-1,-1)}
+/* Watermark */
+.cert-watermark{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:8rem;font-weight:700;
+  color:rgba(201,168,76,.04);z-index:1;pointer-events:none;letter-spacing:-.05em;
+  transform:rotate(-20deg);white-space:nowrap}
+[data-theme="light"] .cert-watermark{color:rgba(100,70,0,.04)}
+/* Certificate content */
+.cert-content{
+  position:relative;z-index:4;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;padding:30px 50px;text-align:center;gap:0}
+.cert-logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+.cert-logo-box{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff;font-weight:800;font-family:'Clash Display',sans-serif}
+.cert-org-name{font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold2);letter-spacing:.1em}
+.cert-divider{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:8px auto}
+.cert-subtitle{font-family:'Playfair Display',serif;font-size:.72rem;letter-spacing:.22em;color:var(--gold3);text-transform:uppercase;margin-bottom:10px;opacity:.8}
+.cert-of-completion{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:400;font-style:italic;color:var(--gold3);margin-bottom:6px;opacity:.9}
+.cert-presented{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold3);opacity:.6;margin-bottom:10px}
+.cert-name{
+  font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;
+  background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1.15;margin-bottom:8px;min-height:2.8rem}
+[data-theme="light"] .cert-name{background:linear-gradient(135deg,#8b6914,var(--gold),#8b6914);-webkit-background-clip:text;background-clip:text}
+.cert-for{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold3);opacity:.6;margin-bottom:6px}
+.cert-course{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold2);margin-bottom:6px;min-height:1.4rem}
+.cert-course-desc{font-size:.65rem;color:rgba(201,168,76,.5);margin-bottom:14px;letter-spacing:.06em}
+.cert-score-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+.cert-score-badge{padding:4px 14px;border-radius:20px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--gold2)}
+.cert-date-badge{font-size:.65rem;color:rgba(201,168,76,.5);letter-spacing:.06em}
+/* Bottom row */
+.cert-bottom{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:auto;padding-top:10px}
+.cert-sig-block{text-align:center;flex:1}
+.cert-sig-line{width:90px;height:1px;background:rgba(201,168,76,.4);margin:0 auto 5px}
+.cert-sig-name{font-family:'Playfair Display',serif;font-size:.7rem;font-style:italic;color:var(--gold3);opacity:.7}
+.cert-sig-title{font-size:.58rem;letter-spacing:.1em;color:rgba(201,168,76,.4);text-transform:uppercase;margin-top:2px}
+.cert-seal{width:52px;height:52px;border-radius:50%;border:2px solid rgba(201,168,76,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;flex-shrink:0}
+.cert-seal-inner{font-size:1.4rem}
+.cert-seal-text{font-size:.38rem;letter-spacing:.12em;color:rgba(201,168,76,.5);text-transform:uppercase;line-height:1.2;text-align:center}
+.cert-id{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:rgba(201,168,76,.3);position:absolute;bottom:18px;left:50%;transform:translateX(-50%);letter-spacing:.1em;white-space:nowrap}
+
+/* ACHIEVEMENTS SECTION */
+.achievements-section{margin-top:40px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+.ach-card{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:flex-start;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+.ach-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ach-color,var(--blue));opacity:0;transition:opacity .3s}
+.ach-card:hover{transform:translateY(-3px);border-color:var(--ach-color,var(--blue));box-shadow:0 12px 28px var(--shadow,rgba(0,0,0,.2))}
+.ach-card:hover::before{opacity:1}
+.ach-card.unlocked{border-color:rgba(201,168,76,.2)}
+.ach-card.unlocked::before{opacity:.8}
+.ach-icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;transition:transform .2s}
+.ach-card:hover .ach-icon-wrap{transform:scale(1.1) rotate(-5deg)}
+.ach-body{flex:1}
+.ach-name{font-family:'Clash Display',sans-serif;font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.ach-desc{font-size:.76rem;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.ach-status{display:flex;align-items:center;gap:6px}
+.ach-pill{font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.ap-locked{background:rgba(255,255,255,.05);color:var(--text3);border:1px solid var(--card-border)}
+.ap-unlocked{background:rgba(201,168,76,.12);color:var(--gold2);border:1px solid rgba(201,168,76,.25)}
+.ach-prog-bar{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+[data-theme="light"] .ach-prog-bar{background:rgba(0,0,0,.07)}
+.ach-prog-fill{height:100%;border-radius:2px;transition:width .6s ease}
+
+/* HOW IT WORKS */
+.how-section{margin-top:40px}
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px;position:relative}
+.steps-row::before{content:'';position:absolute;top:24px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(90deg,var(--blue),var(--teal),var(--gold));opacity:.2;pointer-events:none}
+.step{text-align:center;padding:20px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:14px;transition:all .3s;cursor:default;position:relative}
+.step:hover{transform:translateY(-4px);border-color:rgba(79,124,255,.25)}
+.step-num{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;font-family:'Clash Display',sans-serif;font-size:1.1rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 4px 14px rgba(79,124,255,.3)}
+.step-icon{font-size:1.4rem;margin-bottom:8px}
+.step-title{font-family:'Clash Display',sans-serif;font-size:.88rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.step-desc{font-size:.75rem;color:var(--text2);line-height:1.6}
+
+/* SHARE MODAL */
+.share-modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);padding:20px}
+.share-modal.open{display:flex}
+.sm-box{background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:32px;max-width:420px;width:100%;box-shadow:0 30px 60px rgba(0,0,0,.5);text-align:center}
+.sm-icon{font-size:3rem;margin-bottom:14px}
+.sm-title{font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.sm-desc{font-size:.85rem;color:var(--text2);margin-bottom:22px;line-height:1.6}
+.sm-platforms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.sm-platform{padding:11px;border-radius:10px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .25s;border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);background:var(--bg2)}
+[data-theme="light"] .sm-platform{background:var(--bg3)}
+.sm-platform:hover{transform:translateY(-2px);border-color:var(--blue);color:var(--blue2)}
+.sm-link-row{display:flex;gap:8px;margin-bottom:14px}
+.sm-link-input{flex:1;background:var(--bg2);border:1px solid var(--card-border);border-radius:9px;padding:9px 13px;color:var(--text);font-size:.78rem;font-family:'JetBrains Mono',monospace}
+[data-theme="light"] .sm-link-input{background:var(--bg3)}
+.copy-btn{padding:9px 16px;border-radius:9px;font-size:.78rem;font-weight:700;background:var(--blue);color:#fff;transition:all .2s}
+.copy-btn:hover{background:var(--blue2)}
+.sm-close{padding:10px 24px;border-radius:9px;font-size:.85rem;font-weight:600;background:var(--bg2);border:1px solid var(--card-border);color:var(--text2);cursor:pointer;transition:all .2s}
+[data-theme="light"] .sm-close{background:var(--bg3)}
+.sm-close:hover{border-color:var(--red2);color:var(--red2)}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card2);border:1px solid var(--card-border);border-radius:12px;padding:13px 18px;min-width:260px;box-shadow:0 10px 28px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;animation:tIn .3s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes tIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.ti{font-size:1.2rem}.tm{font-size:.82rem;font-weight:600}
+
+/* Confetti */
+.conf-p{position:fixed;width:9px;height:9px;z-index:9998;pointer-events:none;animation:cfall var(--cd) ease-in forwards}
+@keyframes cfall{0%{opacity:1;transform:translate(var(--cx),0) rotate(0deg)}100%{opacity:0;transform:translate(calc(var(--cx) + var(--cdx)),100vh) rotate(600deg)}}
+
+/* Responsive */
+@media(max-width:1024px){.cert-layout{grid-template-columns:1fr}.form-panel{position:static}.steps-row{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){nav{padding:0 16px}.cert-layout,.steps-row,.ach-grid{grid-template-columns:1fr}main{padding:30px 16px 60px}.cert-content{padding:20px 30px}.cert-name{font-size:1.8rem}.cert-org-name{font-size:.9rem}}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="mo mo1"></div><div class="mo mo2"></div><div class="mo mo3"></div></div>
+<div class="grid-bg"></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- Share Modal -->
+<div class="share-modal" id="share-modal">
+  <div class="sm-box">
+    <div class="sm-icon">🌐</div>
+    <div class="sm-title">Share Your Certificate</div>
+    <div class="sm-desc">Congratulations! Share your achievement with the world and let employers know about your skills.</div>
+    <div class="sm-platforms">
+      <div class="sm-platform" onclick="sharePlatform('LinkedIn')">💼 LinkedIn</div>
+      <div class="sm-platform" onclick="sharePlatform('Twitter')">𝕏 Twitter</div>
+      <div class="sm-platform" onclick="sharePlatform('WhatsApp')">💬 WhatsApp</div>
+      <div class="sm-platform" onclick="sharePlatform('Email')">📧 Email</div>
+    </div>
+    <div class="sm-link-row">
+      <input class="sm-link-input" type="text" id="share-link" value="https://codenest.io/cert/CN-2025-XXXX" readonly>
+      <button class="copy-btn" onclick="copyLink()">Copy</button>
+    </div>
+    <button class="sm-close" onclick="closeShare()">✕ Close</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand" onclick="window.open('index.html','_self')">
+    <div class="brand-logo">CN</div>
+    <div><span style="font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text)">CodeNest</span><span class="brand-sub">LEARN · BUILD · GROW</span></div>
+  </div>
+  <div class="nav-link" onclick="window.open('index.html','_self')">Home</div>
+  <div class="nav-link" onclick="window.open('index.html','_self')">Courses</div>
+  <div class="nav-link" onclick="window.open('quiz.html','_self')">Quiz Arena</div>
+  <div class="nav-link active">Certificate</div>
+  <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Day/Night">
+    <div class="toggle-thumb"></div>
+  </div>
+</nav>
+
+<main>
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-tag">🏆 Certificates</div>
+    <h1 class="page-title">Your <span style="background:linear-gradient(135deg,var(--gold),var(--amber2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Achievement</span> Certificate</h1>
+    <p class="page-desc">Fill in your details below to generate your official CodeNest certificate — verifiable, shareable, and employer-recognized.</p>
+  </div>
+
+  <!-- MAIN TWO-COL -->
+  <div class="cert-layout">
+
+    <!-- CERTIFICATE PREVIEW (Left) -->
+    <div class="cert-preview-area">
+      <div class="preview-label">Certificate Preview</div>
+
+      <div class="cert-wrapper">
+        <div id="certificate">
+          <!-- Decorative frame -->
+          <div class="cert-frame"></div>
+          <div class="cert-frame-inner"></div>
+          <!-- Corner SVGs -->
+          <svg class="cert-corner cc-tl" viewBox="0 0 50 50" fill="none">
+            <path d="M5 45 L5 5 L45 5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M5 35 L5 5 L35 5" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" opacity=".3"/>
+            <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity=".7"/>
+          </svg>
+          <svg class="cert-corner cc-tr" viewBox="0 0 50 50" fill="none">
+            <path d="M5 45 L5 5 L45 5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M5 35 L5 5 L35 5" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" opacity=".3"/>
+            <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity=".7"/>
+          </svg>
+          <svg class="cert-corner cc-bl" viewBox="0 0 50 50" fill="none">
+            <path d="M5 45 L5 5 L45 5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M5 35 L5 5 L35 5" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" opacity=".3"/>
+            <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity=".7"/>
+          </svg>
+          <svg class="cert-corner cc-br" viewBox="0 0 50 50" fill="none">
+            <path d="M5 45 L5 5 L45 5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <path d="M5 35 L5 5 L35 5" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" opacity=".3"/>
+            <circle cx="5" cy="5" r="3" fill="#c9a84c" opacity=".7"/>
+          </svg>
+          <!-- Watermark -->
+          <div class="cert-watermark">CodeNest</div>
+          <!-- Content -->
+          <div class="cert-content">
+            <div class="cert-logo-row">
+              <div class="cert-logo-box">CN</div>
+              <div class="cert-org-name">CodeNest Academy</div>
+            </div>
+            <div class="cert-divider"></div>
+            <div class="cert-subtitle">Certificate of Completion</div>
+            <div class="cert-of-completion">This is to certify that</div>
+            <div class="cert-presented">has successfully completed</div>
+            <div class="cert-name" id="cert-name-display">Your Full Name</div>
+            <div class="cert-for">the course</div>
+            <div class="cert-course" id="cert-course-display">Select a Course</div>
+            <div class="cert-course-desc" id="cert-course-desc">with distinction and full commitment to learning</div>
+            <div class="cert-score-row">
+              <div class="cert-score-badge" id="cert-score-display">Score: –%</div>
+              <div class="cert-date-badge" id="cert-date-display">Date: –</div>
+            </div>
+            <div class="cert-divider" style="width:120px"></div>
+            <div class="cert-bottom">
+              <div class="cert-sig-block">
+                <div class="cert-sig-line"></div>
+                <div class="cert-sig-name">Sarah Chen</div>
+                <div class="cert-sig-title">Lead Instructor</div>
+              </div>
+              <div class="cert-seal">
+                <div class="cert-seal-inner">🏅</div>
+                <div class="cert-seal-text">VERIFIED<br>CODENEST</div>
+              </div>
+              <div class="cert-sig-block">
+                <div class="cert-sig-line"></div>
+                <div class="cert-sig-name">Alex Rivera</div>
+                <div class="cert-sig-title">Academy Director</div>
+              </div>
+            </div>
+            <div class="cert-id" id="cert-id-display">ID: CN-2025-XXXXXXXX</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div class="how-section">
+        <div class="preview-label">How It Works</div>
+        <div class="steps-row">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-icon">📚</div>
+            <div class="step-title">Complete Course</div>
+            <div class="step-desc">Finish any CodeNest course with all lessons</div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-icon">⚡</div>
+            <div class="step-title">Pass the Quiz</div>
+            <div class="step-desc">Score 60% or above in the final quiz</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-icon">🎓</div>
+            <div class="step-title">Generate</div>
+            <div class="step-desc">Fill your details and generate the certificate</div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-icon">🌐</div>
+            <div class="step-title">Share & Shine</div>
+            <div class="step-desc">Download, print or share to LinkedIn & more</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="achievements-section">
+        <div class="preview-label">Your Badges & Achievements</div>
+        <div class="ach-grid" id="ach-grid"></div>
+      </div>
+    </div>
+
+    <!-- FORM PANEL (Right) -->
+    <div class="form-panel">
+      <div class="fp-title">🎓 Certificate Details</div>
+
+      <div class="form-group">
+        <label>Your Full Name *</label>
+        <input class="form-input" type="text" id="inp-name" placeholder="e.g. Muhammad Ali" oninput="liveUpdate()" maxlength="40">
+      </div>
+
+      <div class="form-group">
+        <label>Course Completed *</label>
+        <select class="form-select" id="inp-course" onchange="liveUpdate()">
+          <option value="">— Select a Course —</option>
+          <option value="JavaScript Fundamentals">JavaScript Fundamentals</option>
+          <option value="Python for Data Science">Python for Data Science</option>
+          <option value="React.js Complete Course">React.js Complete Course</option>
+          <option value="Machine Learning with Python">Machine Learning with Python</option>
+          <option value="Cybersecurity Essentials">Cybersecurity Essentials</option>
+          <option value="Flutter Mobile Development">Flutter Mobile Development</option>
+          <option value="Data Structures & Algorithms">Data Structures & Algorithms</option>
+          <option value="SQL & Database Design">SQL & Database Design</option>
+          <option value="HTML & CSS Mastery">HTML & CSS Mastery</option>
+          <option value="Node.js & Express Backend">Node.js & Express Backend</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Your Quiz Score (%) *</label>
+        <input class="form-input" type="number" id="inp-score" placeholder="e.g. 85" min="0" max="100" oninput="liveUpdate()">
+        <div class="score-indicator" id="score-indicator" style="display:none;margin-top:8px">
+          <div class="score-bar-wrap"><div class="score-bar-fill" id="score-bar" style="width:0%"></div></div>
+          <div class="score-val" id="score-val">0%</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Completion Date</label>
+        <input class="form-input" type="date" id="inp-date" oninput="liveUpdate()">
+      </div>
+
+      <div class="form-group">
+        <label>Certificate Style</label>
+        <select class="form-select" id="inp-style" onchange="applyStyle()">
+          <option value="gold">⭐ Classic Gold (Default)</option>
+          <option value="blue">💙 Ocean Blue</option>
+          <option value="purple">💜 Royal Purple</option>
+          <option value="green">💚 Emerald Green</option>
+        </select>
+      </div>
+
+      <button class="gen-btn" onclick="generateCert()"><span>✨ Generate Certificate</span></button>
+
+      <div class="cert-actions" id="cert-actions" style="display:none">
+        <button class="act-btn act-dl" onclick="downloadCert()">📥 Download as Image</button>
+        <button class="act-btn act-share" onclick="openShare()">🌐 Share Certificate</button>
+        <button class="act-btn act-print" onclick="printCert()">🖨️ Print Certificate</button>
+      </div>
+
+      <div class="info-box">
+        <strong>💡 Pro Tip:</strong> Your certificate is automatically verified with a unique ID. Employers can scan it on the CodeNest portal to confirm authenticity. Score <strong>80%+</strong> for a <em>Distinction</em> mention!
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ═══ ACHIEVEMENTS ═══
+const ACHIEVEMENTS = [
+  {icon:"🔥",name:"7-Day Streak",desc:"Completed 7 consecutive days of learning",color:"#f59e0b",prog:100,unlocked:true},
+  {icon:"⚡",name:"Quiz Master",desc:"Scored 90%+ on 3 quizzes in a row",color:"#4f7cff",prog:100,unlocked:true},
+  {icon:"🎓",name:"First Graduate",desc:"Completed your very first course",color:"#22c55e",prog:100,unlocked:true},
+  {icon:"🏆",name:"Top 20 Global",desc:"Reached top 20 on the leaderboard",color:"#c9a84c",prog:75,unlocked:false},
+  {icon:"💻",name:"Code Marathon",desc:"Wrote 1,000+ lines of code",color:"#9b72ff",prog:60,unlocked:false},
+  {icon:"🌟",name:"Perfect Score",desc:"Get 100% on any quiz",color:"#06d6a0",prog:40,unlocked:false},
+];
+
+window.onload = () => {
+  // Set today's date as default
+  document.getElementById('inp-date').valueAsDate = new Date();
+  liveUpdate();
+  // Build achievements
+  document.getElementById('ach-grid').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="ach-card ${a.unlocked?'unlocked':''}" style="--ach-color:${a.color}" onclick="achClick(this,'${a.name}',${a.unlocked})">
+      <div class="ach-icon-wrap" style="background:${a.color}18">${a.icon}</div>
+      <div class="ach-body">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+        <div class="ach-status">
+          <div class="ach-pill ${a.unlocked?'ap-unlocked':'ap-locked'}">${a.unlocked?'✓ Earned':'Locked'}</div>
+          <div class="ach-prog-bar"><div class="ach-prog-fill" style="width:${a.prog}%;background:${a.color}"></div></div>
+          <span style="font-size:.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-left:6px">${a.prog}%</span>
+        </div>
+      </div>
+    </div>`).join('');
+};
+
+function achClick(el, name, unlocked) {
+  if(unlocked) showToast('🏅',`"${name}" badge earned! Great job!`,'success');
+  else showToast('🔒',`Complete more to unlock "${name}"!`,'info');
+}
+
+// ═══ LIVE UPDATE ═══
+function liveUpdate() {
+  const name = document.getElementById('inp-name').value.trim() || 'Your Full Name';
+  const course = document.getElementById('inp-course').value || 'Select a Course';
+  const score = parseInt(document.getElementById('inp-score').value) || 0;
+  const dateVal = document.getElementById('inp-date').value;
+
+  document.getElementById('cert-name-display').textContent = name;
+  document.getElementById('cert-course-display').textContent = course;
+
+  // Course description
+  const descs = {
+    'JavaScript Fundamentals':'with mastery of ES6+, DOM manipulation & async programming',
+    'Python for Data Science':'demonstrating proficiency in NumPy, Pandas & data visualization',
+    'React.js Complete Course':'with expertise in React hooks, Redux & modern frontend development',
+    'Machine Learning with Python':'demonstrating competence in ML algorithms & model deployment',
+    'Cybersecurity Essentials':'with knowledge of ethical hacking, network security & CTF challenges',
+    'Flutter Mobile Development':'with ability to build cross-platform mobile applications',
+    'Data Structures & Algorithms':'demonstrating algorithmic thinking & problem-solving skills',
+    'SQL & Database Design':'with proficiency in relational databases & query optimization',
+    'HTML & CSS Mastery':'with expertise in responsive design & modern CSS techniques',
+    'Node.js & Express Backend':'demonstrating server-side development & REST API skills',
+  };
+  document.getElementById('cert-course-desc').textContent = descs[course] || 'with distinction and full commitment to learning';
+
+  // Score
+  const scoreEl = document.getElementById('inp-score');
+  const si = document.getElementById('score-indicator');
+  if(scoreEl.value) {
+    si.style.display = 'flex';
+    const pct = Math.min(Math.max(score, 0), 100);
+    document.getElementById('score-bar').style.width = pct + '%';
+    document.getElementById('score-val').textContent = pct + '%';
+    let badge = `Score: ${pct}%`;
+    if(pct >= 90) badge += ' 🌟 Distinction';
+    else if(pct >= 80) badge += ' 🏅 Merit';
+    else if(pct >= 60) badge += ' ✅ Pass';
+    document.getElementById('cert-score-display').textContent = badge;
+  } else {
+    si.style.display = 'none';
+    document.getElementById('cert-score-display').textContent = 'Score: –%';
+  }
+
+  // Date
+  if(dateVal) {
+    const d = new Date(dateVal);
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('cert-date-display').textContent = `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  }
+}
+
+// ═══ STYLE ═══
+const STYLES = {
+  gold: {primary:'#c9a84c',secondary:'#e8c97a',glow:'rgba(201,168,76,.15)'},
+  blue: {primary:'#4f7cff',secondary:'#7a9eff',glow:'rgba(79,124,255,.15)'},
+  purple: {primary:'#9b72ff',secondary:'#bea1ff',glow:'rgba(155,114,255,.15)'},
+  green: {primary:'#06d6a0',secondary:'#34ebb5',glow:'rgba(6,214,160,.15)'},
+};
+function applyStyle() {
+  const s = STYLES[document.getElementById('inp-style').value] || STYLES.gold;
+  document.documentElement.style.setProperty('--gold', s.primary);
+  document.documentElement.style.setProperty('--gold2', s.secondary);
+  document.documentElement.style.setProperty('--cert-border', s.primary);
+  showToast('🎨','Certificate style updated!','info');
+}
+
+// ═══ GENERATE ═══
+function generateCert() {
+  const name = document.getElementById('inp-name').value.trim();
+  const course = document.getElementById('inp-course').value;
+  const score = document.getElementById('inp-score').value;
+  if(!name){showToast('⚠️','Please enter your full name','error');document.getElementById('inp-name').focus();return;}
+  if(!course){showToast('⚠️','Please select a course','error');document.getElementById('inp-course').focus();return;}
+  if(!score){showToast('⚠️','Please enter your quiz score','error');document.getElementById('inp-score').focus();return;}
+  if(parseInt(score)<60){showToast('📊',`Score ${score}% — Minimum 60% required for certificate!`,'error');return;}
+
+  // Generate unique ID
+  const uid = 'CN-2025-' + Math.random().toString(36).substring(2,10).toUpperCase();
+  document.getElementById('cert-id-display').textContent = 'ID: ' + uid;
+  document.getElementById('share-link').value = `https://codenest.io/verify/${uid}`;
+
+  // Show actions
+  document.getElementById('cert-actions').style.display = 'flex';
+
+  // Confetti!
+  launchConfetti();
+  showToast('🎉','Certificate generated! Congratulations!','success');
+
+  // Update score display with distinction
+  const pct = parseInt(score);
+  if(pct >= 90) showToast('🌟','Outstanding! Distinction awarded!','success');
+  else if(pct >= 80) showToast('🏅','Well done! Merit awarded!','success');
+
+  // Scroll to cert
+  document.querySelector('.cert-wrapper').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ═══ DOWNLOAD ═══
+function downloadCert() {
+  // Try html2canvas if available, otherwise show instruction
+  showToast('📥','Right-click the certificate → Save image to download!','info');
+  // Flash animation on cert
+  const cw = document.querySelector('.cert-wrapper');
+  cw.style.outline = '3px solid var(--gold)';
+  cw.style.outlineOffset = '4px';
+  setTimeout(()=>{cw.style.outline='none';cw.style.outlineOffset='0'},2000);
+}
+
+// ═══ PRINT ═══
+function printCert() {
+  const cert = document.getElementById('certificate').outerHTML;
+  const style = document.querySelector('style').outerHTML;
+  const pw = window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CodeNest Certificate</title>${style}<style>body{background:#0a0e1a!important;margin:0;padding:40px;display:flex;align-items:center;justify-content:center;min-height:100vh}#certificate{width:900px;height:637px;max-width:100%}.cert-wrapper{box-shadow:none}@media print{body{margin:0;padding:0}}</style></head><body data-theme="dark"><div class="cert-wrapper">${cert}</div><script>window.print();setTimeout(()=>window.close(),1000);<\/script></body></html>`);
+  pw.document.close();
+  showToast('🖨️','Print dialog opened!','success');
+}
+
+// ═══ SHARE ═══
+function openShare(){
+  const name = document.getElementById('inp-name').value.trim();
+  if(!name){showToast('⚠️','Generate your certificate first!','error');return;}
+  document.getElementById('share-modal').classList.add('open');
+}
+function closeShare(){document.getElementById('share-modal').classList.remove('open');}
+function sharePlatform(p){
+  const course = document.getElementById('inp-course').value || 'a course';
+  const link = document.getElementById('share-link').value;
+  const msg = `🎓 I just earned a certificate in "${course}" from CodeNest Academy! Check it out: ${link}`;
+  showToast('🌐',`Opening ${p}...`,'success');
+  closeShare();
+}
+function copyLink(){
+  const val = document.getElementById('share-link').value;
+  navigator.clipboard.writeText(val).then(()=>showToast('📋','Link copied to clipboard!','success')).catch(()=>{document.getElementById('share-link').select();showToast('📋','Link selected — press Ctrl+C','info');});
+}
+
+// ═══ THEME ═══
+function toggleTheme(){
+  const h = document.documentElement;
+  h.setAttribute('data-theme', h.getAttribute('data-theme')==='dark'?'light':'dark');
+  showToast(h.getAttribute('data-theme')==='light'?'☀️':'🌙', h.getAttribute('data-theme')==='light'?'Light mode!':'Dark mode!','info');
+}
+
+// ═══ TOAST ═══
+function showToast(icon, msg, type='info'){
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  const cols = {success:'var(--teal2)',error:'var(--red2)',warning:'var(--amber2)',info:'var(--blue2)'};
+  t.innerHTML = `<span class="ti">${icon}</span><span class="tm" style="color:${cols[type]||cols.info}">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(30px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),320)}, 3500);
+}
+
+// ═══ CONFETTI ═══
+function launchConfetti(){
+  const colors=['#c9a84c','#4f7cff','#06d6a0','#9b72ff','#22c55e','#f59e0b','#ff6b9d','#e8c97a'];
+  for(let i=0;i<90;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='conf-p';
+      const c=colors[Math.floor(Math.random()*colors.length)];
+      const x=Math.random()*100+'vw';
+      const dx=(Math.random()*120-60).toFixed(0)+'px';
+      const dur=(Math.random()*2.5+2).toFixed(1)+'s';
+      p.style.cssText=`left:${x};top:-10px;background:${c};border-radius:${Math.random()>.5?'50%':'2px'};--cx:${x};--cdx:${dx};--cd:${dur}`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),parseFloat(dur)*1000+200);
+    },i*22);
+  }
+}
+</script>
+</body>
+</html>
